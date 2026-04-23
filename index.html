@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>맛집 리스트</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111111;
+            --border: rgba(255,255,255,0.12);
+            --accent: skyblue;
+            --accent2: #ffd166;
+            --text: #f0f0f0;
+            --muted: #888;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Gowun Dodum', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px 80px;
+        }
+
+        .container {
+            width: min(700px, 100%);
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeDown 0.6s ease both;
+        }
+        .header h1 {
+            font-family: 'Noto Serif KR', serif;
+            font-size: clamp(28px, 6vw, 44px);
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.15;
+        }
+        .header h1 span { color: var(--accent); }
+        .header .subtitle {
+            margin-top: 10px;
+            font-size: 15px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .divider {
+            width: 40px;
+            height: 2px;
+            background: var(--accent);
+            margin: 16px auto 0;
+        }
+
+        /* ── Filter Tabs ── */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 36px;
+            animation: fadeDown 0.6s 0.1s ease both;
+        }
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 7px 18px;
+            color: var(--muted);
+            font-family: 'Gowun Dodum', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* ── Cards ── */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            animation: fadeUp 0.5s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 60%, rgba(135,206,235,0.04));
+            pointer-events: none;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(135,206,235,0.4);
+            box-shadow: 0 8px 32px rgba(135,206,235,0.08);
+        }
+        .card.hidden { display: none; }
+
+        /* stagger */
+        .card:nth-child(1) { animation-delay: 0.15s; }
+        .card:nth-child(2) { animation-delay: 0.22s; }
+        .card:nth-child(3) { animation-delay: 0.29s; }
+        .card:nth-child(4) { animation-delay: 0.36s; }
+        .card:nth-child(5) { animation-delay: 0.43s; }
+
+        .card-icon {
+            font-size: 36px;
+            flex-shrink: 0;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 14px;
+        }
+
+        .card-body { flex: 1; min-width: 0; }
+        .card-name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: clamp(18px, 4vw, 22px);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .card-category {
+            margin-top: 5px;
+            display: inline-block;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(135,206,235,0.1);
+            border-radius: 6px;
+            padding: 2px 9px;
+        }
+        .card-desc {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .card-arrow {
+            color: var(--border);
+            font-size: 22px;
+            flex-shrink: 0;
+            transition: color 0.2s, transform 0.2s;
+        }
+        .card:hover .card-arrow {
+            color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        a.card {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Count badge ── */
+        .count {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .count span { color: var(--accent); font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>합정 음식점 <span>리스트</span></h1>
+        <p class="subtitle">Restaurant List</p>
+        <div class="divider"></div>
+    </div>
+
+    <div class="filters">
+        <button class="filter-btn active" data-filter="all">전체</button>
+        <button class="filter-btn" data-filter="양식">양식</button>
+        <button class="filter-btn" data-filter="일식">일식</button>
+        <button class="filter-btn" data-filter="한식">한식</button>
+    </div>
+
+    <div class="list" id="restaurantList">
+
+        <a class="card" data-category="양식" href="https://map.naver.com/p/search/%ED%94%BC%EC%9E%90%EB%84%A4%EB%B2%84%EC%8A%AC%EB%A6%BD%EC%8A%A4/place/1554706925?c=15.00,0,0,0,dh&placePath=/home?bk_query=%ED%94%BC%EC%9E%90%EB%84%A4%EB%B2%84%EC%8A%AC%EB%A6%BD%EC%8A%A4&entry=bmp&from=map&fromPanelNum=2&timestamp=202604221940&locale=ko&svcName=map_pcv5&searchText=%ED%94%BC%EC%9E%90%EB%84%A4%EB%B2%84%EC%8A%AC%EB%A6%BD%EC%8A%A4" target="_blank">
+            <div class="card-icon">🍕</div>
+            <div class="card-body">
+                <div class="card-name">피자네버슬립스</div>
+                <span class="card-category">피자 · 양식</span>
+                <p class="card-desc">잠들지 않는 피자 맛집. 정통 화덕 피자와 서양식 요리를 즐길 수 있는 곳.</p>
+            </div>
+            <div class="card-arrow">›</div>
+        </a>
+
+        <a class="card" data-category="양식" href="https://map.naver.com/p/search/%EC%95%84%EC%9A%B0%EB%A3%B8/place/1476397400?c=15.00,0,0,0,dh&placePath=%3Fbk_query%253D%2525EC%252595%252584%2525EC%25259A%2525B0%2525EB%2525A3%2525B8%2526entry%253Dbmp" target="_blank">
+            <div class="card-icon">🥩</div>
+            <div class="card-body">
+                <div class="card-name">아우룸</div>
+                <span class="card-category">양식</span>
+                <p class="card-desc">황금빛 분위기의 파인 캐주얼 양식 레스토랑. 스테이크와 파스타가 시그니처.</p>
+            </div>
+            <div class="card-arrow">›</div>
+        </a>
+
+        <a class="card" data-category="한식" href="https://map.naver.com/p/search/%EB%8B%B5%EC%86%A5/place/2063269142?c=13.00,0,0,0,dh&placePath=%3Fbk_query%253D%2525EB%25258B%2525B5%2525EC%252586%2525A5%2526entry%253Dbmp" target="_blank">
+            <div class="card-icon">🍚</div>
+            <div class="card-body">
+                <div class="card-name">담솥</div>
+                <span class="card-category">솥밥 · 한식</span>
+                <p class="card-desc">정갈하게 차려낸 솥밥 전문점. 뚜껑을 열면 피어오르는 구수한 밥 향기.</p>
+            </div>
+            <div class="card-arrow">›</div>
+        </a>
+
+        <a class="card" data-category="일식" href="https://map.naver.com/p/search/%ED%95%A9%EC%A0%95%EC%B4%88%EB%B0%A5%EC%A7%91/place/1955616490?c=15.00,0,0,0,dh&placePath=/home?entry=bmp&from=map&fromPanelNum=2&timestamp=202604221945&locale=ko&svcName=map_pcv5&searchText=%ED%95%A9%EC%A0%95%EC%B4%88%EB%B0%A5%EC%A7%91" target="_blank">
+            <div class="card-icon">🍣</div>
+            <div class="card-body">
+                <div class="card-name">합정초밥집</div>
+                <span class="card-category">초밥 · 일식</span>
+                <p class="card-desc">합정에서 검증된 초밥 맛집. 신선한 재료로 쥐어내는 오마카세 스타일의 초밥.</p>
+            </div>
+            <div class="card-arrow">›</div>
+        </a>
+
+        <a class="card" data-category="일식" href="https://map.naver.com/p/search/%EB%A7%88%ED%82%A4%EC%84%B8/place/1547098377?c=15.00,0,0,0,dh&isCorrectAnswer=true&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202604221945&locale=ko&svcName=map_pcv5&searchText=%EB%A7%88%ED%82%A4%EC%84%B8" target="_blank">
+            <div class="card-icon">🐟</div>
+            <div class="card-body">
+                <div class="card-name">마키세</div>
+                <span class="card-category">카이센동 · 일식</span>
+                <p class="card-desc">해산물이 가득 올라간 카이센동 전문점. 탱글한 밥 위에 싱싱한 해산물의 조화.</p>
+            </div>
+            <div class="card-arrow">›</div>
+        </a>
+
+    </div>
+
+    <p class="count" id="count"><span id="countNum">5</span>개의 맛집</p>
+
+</div>
+
+<script>
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+    const countNum = document.getElementById('countNum');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const filter = btn.dataset.filter;
+            let visible = 0;
+
+            cards.forEach(card => {
+                const cat = card.dataset.category;
+                const show = filter === 'all' || cat === filter;
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+
+            countNum.textContent = visible;
+        });
+    });
+</script>
+</body>
+</html>
